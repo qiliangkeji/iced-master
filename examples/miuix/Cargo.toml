@@ -1,0 +1,14 @@
+[package]
+name = "miuix"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+iced.workspace = true
+iced.features = ["advanced", "image", "svg", "canvas", "qr_code", "markdown", "tokio"]
+
+image.workspace = true
+image.features = ["png"]
+
+tokio.workspace = true
