@@ -153,10 +153,10 @@ where
     Theme: Catalog,
 {
     /// The default size of a [`Radio`] button.
-    pub const DEFAULT_SIZE: f32 = 26.0;
+    pub const DEFAULT_SIZE: f32 = 16.0;
 
     /// The default spacing of a [`Radio`] button.
-    pub const DEFAULT_SPACING: f32 = 12.0;
+    pub const DEFAULT_SPACING: f32 = 8.0;
 
     /// Creates a new [`Radio`] button.
     ///
@@ -507,18 +507,12 @@ impl Catalog for Theme {
     }
 
     fn selection(&self) -> Color {
-        self.miuix()
-            .map(|tokens| tokens.primary.scale_alpha(0.30))
-            .unwrap_or_else(|| self.palette().background.strongest.color)
+        self.palette().background.strongest.color
     }
 }
 
 /// The default style of a [`Radio`] button.
 pub fn default(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::radio_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     let active = Style {
@@ -538,4 +532,3 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         },
     }
 }
-

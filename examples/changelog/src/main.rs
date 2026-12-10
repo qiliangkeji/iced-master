@@ -353,6 +353,6 @@ impl Generator {
     }
 
     fn theme(&self) -> Theme {
-        Theme::MiuixDark
+        Theme::CatppuccinMocha
     }
 }

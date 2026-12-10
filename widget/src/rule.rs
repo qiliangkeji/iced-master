@@ -291,10 +291,6 @@ impl Catalog for Theme {
 
 /// The default styling of a [`Rule`].
 pub fn default(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::rule_style(tokens);
-    }
-
     let palette = theme.palette();
 
     Style {
@@ -307,10 +303,6 @@ pub fn default(theme: &Theme) -> Style {
 
 /// A [`Rule`] styling using the weak background color.
 pub fn weak(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::rule_style(tokens);
-    }
-
     let palette = theme.palette();
 
     Style {
@@ -320,4 +312,3 @@ pub fn weak(theme: &Theme) -> Style {
         snap: true,
     }
 }
-

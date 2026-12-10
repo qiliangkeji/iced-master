@@ -9,7 +9,7 @@ pub fn main() -> iced::Result {
         VectorialText::update,
         VectorialText::view,
     )
-    .theme(Theme::MiuixDark)
+    .theme(Theme::Dark)
     .run()
 }
 

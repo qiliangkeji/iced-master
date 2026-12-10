@@ -7,7 +7,7 @@ use iced::{Center, Fill, Font, Right, Theme, Widget};
 
 pub fn main() -> iced::Result {
     iced::application(Table::new, Table::update, Table::view)
-        .theme(Theme::MiuixDark)
+        .theme(Theme::CatppuccinMocha)
         .run()
 }
 

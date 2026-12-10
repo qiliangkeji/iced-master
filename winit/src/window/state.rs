@@ -19,7 +19,6 @@ where
     viewport: Viewport,
     surface_version: u64,
     cursor_position: Option<winit::dpi::PhysicalPosition<f64>>,
-    touch_released: bool,
     modifiers: winit::keyboard::ModifiersState,
     theme: Option<P::Theme>,
     theme_mode: theme::Mode,
@@ -76,7 +75,6 @@ where
             viewport,
             surface_version: 0,
             cursor_position: None,
-            touch_released: false,
             modifiers: winit::keyboard::ModifiersState::default(),
             theme,
             theme_mode,
@@ -107,18 +105,6 @@ where
 
     pub fn scale_factor(&self) -> f32 {
         self.viewport.scale_factor()
-    }
-
-    /// Drops the pointer position left behind by a touch sequence.
-    ///
-    /// Must be called after the events of the current batch have been
-    /// dispatched, or quick taps would lose their position.
-    pub fn settle_touch(&mut self) -> bool {
-        if !std::mem::take(&mut self.touch_released) {
-            return false;
-        }
-
-        self.cursor_position.take().is_some()
     }
 
     pub fn cursor(&self) -> mouse::Cursor {
@@ -179,21 +165,11 @@ where
                 );
                 self.surface_version += 1;
             }
-            WindowEvent::CursorMoved { position, .. } => {
+            WindowEvent::CursorMoved { position, .. }
+            | WindowEvent::Touch(Touch {
+                location: position, ..
+            }) => {
                 self.cursor_position = Some(*position);
-            }
-            WindowEvent::Touch(Touch { phase, location, .. }) => {
-                self.cursor_position = Some(*location);
-
-                // Touchscreens have no hover state, so the pointer is dropped
-                // once a finger is lifted. This cannot happen right here:
-                // `winit` may deliver press and release of a quick tap in the
-                // same batch, and the widgets would never see the position
-                // they were pressed at. See `settle_touch`.
-                self.touch_released = matches!(
-                    phase,
-                    winit::event::TouchPhase::Ended | winit::event::TouchPhase::Cancelled
-                );
             }
             WindowEvent::CursorLeft { .. } => {
                 self.cursor_position = None;

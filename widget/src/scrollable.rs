@@ -389,7 +389,7 @@ impl Default for Scrollbar {
         Self {
             width: 10.0,
             margin: 0.0,
-            scroller_width: 4.0,
+            scroller_width: 10.0,
             alignment: Anchor::Start,
             spacing: None,
             padding: 0.0,
@@ -666,24 +666,6 @@ where
             self.smooth_scroll,
             self.click_to_scroll,
         );
-
-        // The scroll took the gesture away from a child that had captured the
-        // press: tell it that its finger is gone. This has to happen before
-        // the event is captured below, or the child would ignore it.
-        if let Some((id, position)) = interact.cancel_content {
-            let cancel_viewport =
-                bounds.intersection(viewport).unwrap_or_default() + state.last_translation;
-
-            self.content.update(
-                content_tree,
-                &Event::Touch(touch::Event::FingerLost { id, position }),
-                content_layout,
-                cursor,
-                renderer,
-                shell,
-                &cancel_viewport,
-            );
-        }
 
         if let Some(scroll) = interact.scroll
             && let Some(on_scroll) = &self.on_scroll
@@ -1222,10 +1204,6 @@ struct Interact {
     /// If `Some`, the event must be delegated to the content with the given
     /// cursor and viewport
     content: Option<Content>,
-
-    /// If `Some`, the content must be told that the finger that pressed it is
-    /// gone: the scroll took over the gesture and the press must be cancelled
-    cancel_content: Option<(touch::Finger, Point)>,
 }
 
 /// The outcome of [`State::update`]: the [`Shell`] effects to materialize
@@ -1262,25 +1240,6 @@ struct State {
     is_scrollbar_visible: bool,
     last_status: Option<Status>,
     last_id: Option<widget::Id>,
-    /// Where the current touch sequence started, when it may still turn into
-    /// a scroll or a tap. See [`State::interact`].
-    touch_start: Option<Point>,
-    /// The recent positions of the finger, used to estimate its velocity when
-    /// the gesture ends and the scroll becomes a fling.
-    touch_samples: std::collections::VecDeque<(Instant, Point)>,
-    /// The running fling, if any: the scroll keeps gliding after the finger is
-    /// lifted, losing speed over time.
-    fling: Option<Fling>,
-}
-
-/// A touch scroll that continues after the finger is lifted, losing speed
-/// exponentially.
-#[derive(Debug, Clone, Copy)]
-struct Fling {
-    /// The current velocity, in offset pixels per second
-    velocity: Vector,
-    /// The last frame the fling was stepped for
-    last_frame: Instant,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1444,9 +1403,6 @@ impl Default for State {
             is_scrollbar_visible: true,
             last_status: None,
             last_id: None,
-            touch_start: None,
-            touch_samples: std::collections::VecDeque::new(),
-            fling: None,
         }
     }
 }
@@ -1771,32 +1727,6 @@ impl<Message> From<Option<Message>> for Action<Message> {
 /// `cc::kPixelsPerLineStep`) is the equivalent value.
 const WHEEL_PX_PER_LINE: f32 = 120.0;
 
-/// How far a finger has to travel before a touch stops being a tap and
-/// becomes a drag that the [`Scrollable`] takes over.
-const TOUCH_DRAG_SLOP: f32 = 8.0;
-
-/// How far back the finger samples are considered when estimating the
-/// velocity of a touch gesture, in milliseconds.
-///
-/// A longer window is smoother but lags behind a quick change of direction;
-/// Android's `VelocityTracker` uses 100 ms by default.
-const TOUCH_VELOCITY_WINDOW_MS: u128 = 100;
-
-/// The minimum speed (in logical pixels per second) a finger must have when
-/// it is lifted for the scroll to keep gliding. Slower gestures settle right
-/// away, like a slow drag does everywhere else.
-const FLING_MIN_VELOCITY: f32 = 200.0;
-
-/// The speed (in logical pixels per second) below which a running fling is
-/// considered settled.
-const FLING_STOP_VELOCITY: f32 = 20.0;
-
-/// How quickly a fling loses speed, as the exponent of its exponential decay
-/// (in units per second).
-///
-/// A fling released at 3000 px/s glides `3000 / 3.0 = 1000` px in total.
-const FLING_DECAY: f32 = 3.0;
-
 // The smooth scrolling behavior below (the easing curve, the animation
 // durations, and the velocity-preserving retargeting) is derived from
 // the Chromium project's wheel scroll animation
@@ -1904,7 +1834,6 @@ impl State {
 
     fn scroll(&mut self, delta: Vector<f32>, bounds: Rectangle, content: Size) {
         self.cancel();
-        self.stop_fling();
 
         if bounds.height < content.height {
             self.offset_y = Offset::Absolute(
@@ -2130,129 +2059,6 @@ impl State {
     fn cancel(&mut self) {
         self.target = None;
         self.last_frame = None;
-    }
-
-    /// Records the position of the finger, dropping the samples that are too
-    /// old to say anything about the velocity at the end of the gesture.
-    fn sample_touch(&mut self, position: Point, now: Instant) {
-        self.touch_samples.push_back((now, position));
-
-        let window = Duration::from_millis(TOUCH_VELOCITY_WINDOW_MS as u64);
-
-        while self.touch_samples.len() > 2
-            && self
-                .touch_samples
-                .front()
-                .is_some_and(|(time, _)| now.duration_since(*time) > window)
-        {
-            let _ = self.touch_samples.pop_front();
-        }
-    }
-
-    /// The velocity of the finger, in offset pixels per second.
-    ///
-    /// The scroll offset moves opposite to the finger, hence the sign; an
-    /// axis is only meaningful if the gesture actually travelled along it.
-    fn touch_velocity(&self) -> Vector {
-        let (Some(&(first_time, first)), Some(&(last_time, last))) =
-            (self.touch_samples.front(), self.touch_samples.back())
-        else {
-            return Vector::ZERO;
-        };
-
-        let elapsed = (last_time - first_time).as_secs_f32();
-
-        if elapsed < 0.001 {
-            return Vector::ZERO;
-        }
-
-        Vector::new((first.x - last.x) / elapsed, (first.y - last.y) / elapsed)
-    }
-
-    /// Starts a fling with the given velocity, if it is fast enough to be one.
-    fn start_fling(&mut self, velocity: Vector, now: Instant) -> bool {
-        if velocity.x.hypot(velocity.y) < FLING_MIN_VELOCITY {
-            return false;
-        }
-
-        self.cancel();
-        self.fling = Some(Fling {
-            velocity,
-            last_frame: now,
-        });
-
-        true
-    }
-
-    /// Stops any running fling, keeping the current offsets.
-    fn stop_fling(&mut self) {
-        self.fling = None;
-    }
-
-    /// Steps a running fling forward, returning whether the offset changed.
-    fn step_fling(&mut self, now: Instant, bounds: Rectangle, content: Size) -> bool {
-        let Some(fling) = self.fling else {
-            return false;
-        };
-
-        // A hitch (a janky frame, the app coming back to the foreground)
-        // must not teleport the content
-        let elapsed = (now - fling.last_frame).as_secs_f32().clamp(0.0, 0.05);
-
-        if elapsed <= 0.0 {
-            return false;
-        }
-
-        let requested = fling.velocity * elapsed;
-        let applied = self.apply_delta(requested, bounds, content);
-
-        // An axis that reached the end of the content stops gliding
-        let mut velocity = fling.velocity * (-FLING_DECAY * elapsed).exp();
-
-        if requested.x != 0.0 && applied.x == 0.0 {
-            velocity.x = 0.0;
-        }
-
-        if requested.y != 0.0 && applied.y == 0.0 {
-            velocity.y = 0.0;
-        }
-
-        self.source = Some(Source::Touch);
-
-        if velocity.x.hypot(velocity.y) < FLING_STOP_VELOCITY {
-            self.fling = None;
-        } else {
-            self.fling = Some(Fling {
-                velocity,
-                last_frame: now,
-            });
-        }
-
-        applied.x != 0.0 || applied.y != 0.0
-    }
-
-    /// Moves the offsets by `delta`, clamped to the scrollable range, and
-    /// returns the distance actually travelled per axis.
-    fn apply_delta(&mut self, delta: Vector, bounds: Rectangle, content: Size) -> Vector {
-        let mut applied = Vector::ZERO;
-
-        if bounds.height < content.height {
-            let before = self.offset_y.absolute(bounds.height, content.height);
-            let after = (before + delta.y).clamp(0.0, content.height - bounds.height);
-
-            self.offset_y = Offset::Absolute(after);
-            applied.y = after - before;
-        }
-
-        if bounds.width < content.width {
-            let before = self.offset_x.absolute(bounds.width, content.width);
-            let after = (before + delta.x).clamp(0.0, content.width - bounds.width);
-
-            self.offset_x = Offset::Absolute(after);
-            applied.x = after - before;
-        }
-
-        applied
     }
 
     /// Clamps an absolute scroll offset to the range in which the given content
@@ -2671,7 +2477,6 @@ impl State {
         source: Source,
     ) {
         self.source = Some(source);
-        self.stop_fling();
 
         if !self.should_scroll_smoothly(animation) {
             self.cancel();
@@ -2716,7 +2521,6 @@ impl State {
         source: Source,
     ) {
         self.source = Some(source);
-        self.stop_fling();
 
         if !self.should_scroll_smoothly(animation) {
             self.cancel();
@@ -2832,14 +2636,6 @@ impl State {
                 interact.scroll = Some(notification);
             }
 
-            // Step a running fling, if any: the content keeps gliding after
-            // the finger is lifted, slowing down until it settles
-            if self.step_fling(*now, bounds, content)
-                && let Some(notification) = self.notify_scroll(bounds, content)
-            {
-                interact.scroll = Some(notification);
-            }
-
             translation = self.translation(direction, bounds.size(), content);
             self.last_translation = translation;
 
@@ -2883,7 +2679,7 @@ impl State {
                 }
             }
 
-            if self.target.is_some() || self.fling.is_some() {
+            if self.target.is_some() {
                 interact.request_redraw = true;
             } else if let Interaction::AutoScrolling {
                 origin,
@@ -2970,66 +2766,6 @@ impl State {
             rail.pointer = position;
             self.interaction = Interaction::RailHeld(rail);
             interact.request_redraw = true;
-        }
-
-        // A touch sequence that starts on a child which captures input (a
-        // button, a checkbox...) must still be able to scroll the list. The
-        // press is delegated as usual, but as soon as the finger travels past
-        // a small slop distance the scroll takes the gesture over and the
-        // child is cancelled, so a tap keeps working while a drag scrolls.
-        if let Event::Touch(touch) = event {
-            match touch {
-                touch::Event::FingerPressed { position, .. } => {
-                    // A finger lands: the content stops gliding immediately,
-                    // like on every other touch platform
-                    self.stop_fling();
-                    self.touch_samples.clear();
-
-                    self.touch_start = cursor_over_scrollable.map(|_| *position);
-                    self.sample_touch(*position, Instant::now());
-                }
-                touch::Event::FingerMoved { id, position } => {
-                    self.sample_touch(*position, Instant::now());
-
-                    if let Some(start) = self.touch_start
-                        && !matches!(self.interaction, Interaction::TouchScrolling(_))
-                    {
-                        let delta = start - *position;
-
-                        if delta.x.hypot(delta.y) > TOUCH_DRAG_SLOP {
-                            self.touch_start = None;
-                            self.interaction = Interaction::TouchScrolling(*position);
-                            self.source = Some(Source::Touch);
-
-                            self.scroll(direction.align(delta), bounds, content);
-
-                            interact.scroll = self.notify_scroll(bounds, content);
-                            interact.capture = true;
-                            interact.stop = true;
-                            interact.request_redraw = true;
-                            interact.cancel_content = Some((*id, *position));
-                        }
-                    }
-                }
-                touch::Event::FingerLifted { position, .. }
-                | touch::Event::FingerLost { position, .. } => {
-                    self.sample_touch(*position, Instant::now());
-
-                    // A flick keeps the content moving: the gesture ends with
-                    // a velocity that the scroll carries on as a fling
-                    if matches!(self.interaction, Interaction::TouchScrolling(_))
-                        && self.start_fling(
-                            direction.align(self.touch_velocity()),
-                            Instant::now(),
-                        )
-                    {
-                        interact.request_redraw = true;
-                    }
-
-                    self.touch_start = None;
-                    self.touch_samples.clear();
-                }
-            }
         }
 
         // A scroller being dragged follows the pointer 1:1, until the button
@@ -3820,10 +3556,6 @@ impl Catalog for Theme {
 
 /// The default style of a [`Scrollable`].
 pub fn default(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::scrollable_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     let scrollbar = Rail {
@@ -3916,4 +3648,3 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         }
     }
 }
-

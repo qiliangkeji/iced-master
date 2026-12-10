@@ -7,7 +7,7 @@ use iced::{Center, Color, Fill, Font, Point, Rectangle, Subscription, Task, Them
 pub fn main() -> iced::Result {
     iced::application(Example::default, Example::update, Example::view)
         .subscription(Example::subscription)
-        .theme(Theme::MiuixDark)
+        .theme(Theme::Dark)
         .run()
 }
 

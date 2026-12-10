@@ -8,7 +8,7 @@ use iced::{Fill, Point, Rectangle, Renderer, Subscription, Theme, Widget};
 pub fn main() -> iced::Result {
     iced::application(Arc::new, Arc::update, Arc::view)
         .subscription(Arc::subscription)
-        .theme(Theme::MiuixDark)
+        .theme(Theme::Dark)
         .run()
 }
 

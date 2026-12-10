@@ -125,6 +125,12 @@ impl Cache {
             let image = match graphics::image::load(handle) {
                 Ok(image) => image,
                 Err(error) => {
+                    // 同一张图只会走到这里一次（之后命中的是 cache 里的 None），
+                    // 正好在 /tmp/aqua-shell.log 里点出「是哪张图」。
+                    eprintln!(
+                        "[vello] 图片解码失败，跳过绘制：{}（{error}）",
+                        describe(handle)
+                    );
                     let _ = entry.insert(None);
 
                     return Err(error);
@@ -133,6 +139,22 @@ impl Cache {
 
             if image.width() == 0 || image.height() == 0 {
                 return Err(raster::Error::Empty);
+            }
+
+            // `vello_cpu::Pixmap` 的宽高是 u16：超过 65535 的图会被截断，
+            // 后面 `set_pixel` 直接越界 panic（大扫描件 / 全景图会踩到）。
+            if image.width() > u32::from(u16::MAX) || image.height() > u32::from(u16::MAX) {
+                eprintln!(
+                    "[vello] 图片尺寸超出上限（{}x{}），跳过绘制：{}",
+                    image.width(),
+                    image.height(),
+                    describe(handle)
+                );
+                let _ = entry.insert(None);
+
+                return Err(raster::Error::Invalid(Arc::new(std::io::Error::other(
+                    "image dimension exceeds 65535",
+                ))));
             }
 
             let mut buffer = vello_cpu::Pixmap::new(image.width() as u16, image.height() as u16);
@@ -159,13 +181,17 @@ impl Cache {
 
         let _ = self.hits.insert(id);
 
-        Ok(self
-            .entries
+        // 解码失败过的图在 cache 里留下的是 None：这里返回错误，让 `draw()` 跳过
+        // 这一张，而不是把整个进程打崩。
+        //
+        // 以前这里是 `.expect("Image should be allocated")`：某张图（SVG、HEIC、
+        // 拖进来的 PDF、路径暂时读不到的文件）第一次解码失败后，下一帧再画同一个
+        // id 就 panic，外壳进程（exit=101）直接退出，表现成「应用黑屏闪退」。
+        self.entries
             .get(&id)
-            .unwrap()
-            .as_ref()
+            .and_then(Option::as_ref)
             .map(|entry| entry.pixels.clone())
-            .expect("Image should be allocated"))
+            .ok_or(raster::Error::Empty)
     }
 
     fn trim(&mut self) {
@@ -179,4 +205,15 @@ struct Entry {
     width: u32,
     height: u32,
     pixels: Arc<vello_cpu::Pixmap>,
+}
+
+/// 解码失败日志用的「这是哪张图」：路径句柄给路径，其余给句柄 id。
+fn describe(handle: &raster::Handle) -> String {
+    match handle {
+        raster::Handle::Path(_, path) => path.display().to_string(),
+        raster::Handle::Bytes(id, bytes) => format!("bytes id={id:?} {}B", bytes.len()),
+        raster::Handle::Rgba {
+            id, width, height, ..
+        } => format!("rgba id={id:?} {width}x{height}"),
+    }
 }

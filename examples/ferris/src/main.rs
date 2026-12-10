@@ -9,7 +9,7 @@ use iced::{
 pub fn main() -> iced::Result {
     iced::application(Image::default, Image::update, Image::view)
         .subscription(Image::subscription)
-        .theme(Theme::MiuixDark)
+        .theme(Theme::TokyoNight)
         .run()
 }
 

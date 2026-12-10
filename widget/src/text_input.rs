@@ -101,7 +101,7 @@ where
 }
 
 /// The default [`Padding`] of a [`TextInput`].
-pub const DEFAULT_PADDING: Padding = Padding::new(17.0);
+pub const DEFAULT_PADDING: Padding = Padding::new(5.0);
 
 impl<'a, Message, Theme> TextInput<'a, Message, Theme>
 where
@@ -131,7 +131,7 @@ where
             on_paste: None,
             on_submit: None,
             class: Theme::default(),
-            last_status: Some(Status::Active),
+            last_status: None,
         }
     }
 
@@ -578,10 +578,6 @@ impl Catalog for Theme {
 
 /// The default style of a [`TextInput`].
 pub fn default(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::text_input_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     let active = Style {
@@ -620,4 +616,3 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         },
     }
 }
-

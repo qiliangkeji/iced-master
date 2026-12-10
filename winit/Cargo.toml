@@ -34,18 +34,12 @@ log.workspace = true
 rustc-hash.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
+winit.workspace = true
 
 sysinfo.workspace = true
 sysinfo.optional = true
 
-[target.'cfg(not(target_os = "android"))'.dependencies]
-winit.workspace = true
-
-[target.'cfg(target_os = "android")'.dependencies]
-winit = { workspace = true, features = ["android-native-activity"] }
-jni = "0.22"
-
-[target.'cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))'.dependencies]
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 arboard.workspace = true
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

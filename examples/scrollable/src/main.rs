@@ -350,7 +350,7 @@ impl ScrollableDemo {
     }
 
     fn theme(&self) -> Theme {
-        Theme::MiuixDark
+        Theme::Dark
     }
 }
 

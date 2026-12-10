@@ -188,7 +188,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             font: Font::DEFAULT,
-            text_size: Pixels(17.0),
+            text_size: Pixels(16.0),
             line_height: text::LineHeight::default(),
             metrics_hinting: true,
         }

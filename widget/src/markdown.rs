@@ -31,7 +31,7 @@
 //!         markdown::view(
 //!             &self.markdown,
 //!             markdown::Settings::default(),
-//!             Theme::MiuixDark,
+//!             Theme::TokyoNight,
 //!         )
 //!             .map(Message::LinkClicked)
 //!     }
@@ -984,7 +984,7 @@ impl Bullet {
 ///         markdown::view(
 ///             &self.markdown,
 ///             markdown::Settings::default(),
-///             Theme::MiuixDark,
+///             Theme::TokyoNight,
 ///         )
 ///             .map(Message::LinkClicked)
 ///     }
@@ -1742,7 +1742,7 @@ impl Default for Settings {
 ///         markdown::view(
 ///             &self.markdown,
 ///             markdown::Settings::default(),
-///             Theme::MiuixDark,
+///             Theme::TokyoNight,
 ///         )
 ///             .map(Message::LinkClicked)
 ///     }
@@ -2351,18 +2351,10 @@ impl Catalog for Theme {
     }
 
     fn link_color(&self) -> Color {
-        if let Some(tokens) = self.miuix() {
-            return crate::miuix::markdown_link_style(tokens);
-        }
-
         self.seed().primary
     }
 
     fn code(&self) -> InlineCode {
-        if let Some(tokens) = self.miuix() {
-            return crate::miuix::markdown_inline_code_style(tokens);
-        }
-
         let palette = self.palette();
 
         InlineCode {
@@ -2376,21 +2368,11 @@ impl Catalog for Theme {
     }
 
     fn code_block<'a>() -> <Self as container::Catalog>::Class<'a> {
-        Box::new(|theme| {
-            if let Some(tokens) = theme.miuix() {
-                return crate::miuix::markdown_code_block_style(tokens);
-            }
-
-            container::dark(theme).border(border::rounded(5))
-        })
+        Box::new(|theme| container::dark(theme).border(border::rounded(5)))
     }
 
     fn quote<'a>() -> <Self as container::Catalog>::Class<'a> {
         Box::new(|theme| {
-            if let Some(tokens) = theme.miuix() {
-                return crate::miuix::markdown_quote_style(tokens);
-            }
-
             let palette = theme.palette();
 
             container::Style {
@@ -2489,4 +2471,3 @@ mod code {
         }
     }
 }
-

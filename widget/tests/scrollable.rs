@@ -822,7 +822,7 @@ fn content_update_and_draw_see_the_same_translation() {
         let before = observations.borrow().len();
 
         // A frame: the `RedrawRequested` update pass and the draw pass
-        simulator.draw(&Theme::MiuixDark);
+        simulator.draw(&Theme::Dark);
 
         let current = observations.borrow_mut().split_off(before);
 

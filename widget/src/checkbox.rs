@@ -107,7 +107,7 @@ where
     Theme: Catalog,
 {
     /// The default size of a [`Checkbox`].
-    const DEFAULT_SIZE: f32 = 26.0;
+    const DEFAULT_SIZE: f32 = 16.0;
 
     /// Creates a new [`Checkbox`].
     ///
@@ -120,8 +120,9 @@ where
             label: None,
             width: Length::Fit,
             size: Self::DEFAULT_SIZE,
-            spacing: 12.0,
-            text_size: None,            line_height: None,
+            spacing: Self::DEFAULT_SIZE / 2.0,
+            text_size: None,
+            line_height: None,
             shaping: text::Shaping::default(),
             wrapping: text::Wrapping::default(),
             font: None,
@@ -578,18 +579,12 @@ impl Catalog for Theme {
     }
 
     fn selection(&self) -> Color {
-        self.miuix()
-            .map(|tokens| tokens.primary.scale_alpha(0.30))
-            .unwrap_or_else(|| self.palette().background.strongest.color)
+        self.palette().background.strongest.color
     }
 }
 
 /// A primary checkbox; denoting a main toggle.
 pub fn primary(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::checkbox_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     match status {
@@ -619,10 +614,6 @@ pub fn primary(theme: &Theme, status: Status) -> Style {
 
 /// A secondary checkbox; denoting a complementary toggle.
 pub fn secondary(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::checkbox_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     match status {
@@ -652,10 +643,6 @@ pub fn secondary(theme: &Theme, status: Status) -> Style {
 
 /// A success checkbox; denoting a positive toggle.
 pub fn success(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::checkbox_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     match status {
@@ -685,10 +672,6 @@ pub fn success(theme: &Theme, status: Status) -> Style {
 
 /// A danger checkbox; denoting a negative toggle.
 pub fn danger(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::checkbox_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     match status {
@@ -740,4 +723,3 @@ fn styled(
         text_color: None,
     }
 }
-

@@ -297,7 +297,7 @@ pub fn main() -> Result<(), winit::error::EventLoopError> {
                             // Draw the interface
                             interface.draw(
                                 renderer,
-                                &Theme::MiuixDark,
+                                &Theme::Dark,
                                 &renderer::Style::default(),
                                 *cursor,
                             );

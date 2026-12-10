@@ -654,10 +654,6 @@ impl Catalog for crate::Theme {
 
 /// The default style of a [`Table`].
 pub fn default(theme: &crate::Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::table_style(tokens);
-    }
-
     let palette = theme.palette();
     let separator = palette.background.strong.color.into();
 
@@ -666,4 +662,3 @@ pub fn default(theme: &crate::Theme) -> Style {
         separator_y: separator,
     }
 }
-

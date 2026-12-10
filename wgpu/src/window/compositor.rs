@@ -80,11 +80,7 @@ impl Compositor {
         #[allow(unsafe_code)]
         let compatible_surface = instance
             .create_surface(wgpu::SurfaceTarget::Window(Box::new(compatible_window)))
-            .map_err(|error| {
-                log::error!("Failed to create window surface: {error}");
-
-                Error::SurfaceCreationFailed(error)
-            })?;
+            .ok();
 
         let power_preference = match settings.power_preference {
             backend::PowerPreference::None => wgpu::PowerPreference::None,
@@ -94,7 +90,7 @@ impl Compositor {
 
         let adapter_options = wgpu::RequestAdapterOptions {
             power_preference: wgpu::PowerPreference::from_env().unwrap_or(power_preference),
-            compatible_surface: Some(&compatible_surface),
+            compatible_surface: compatible_surface.as_ref(),
             force_fallback_adapter: false,
             apply_limit_buckets: false,
         };
@@ -106,52 +102,52 @@ impl Compositor {
 
         log::info!("Selected: {:#?}", adapter.get_info());
 
-        let (format, alpha_mode) = {
-            let surface = &compatible_surface;
+        let (format, alpha_mode) = compatible_surface
+            .as_ref()
+            .and_then(|surface| {
+                let capabilities = surface.get_capabilities(&adapter);
 
-            let capabilities = surface.get_capabilities(&adapter);
+                let formats = capabilities.formats.iter().copied();
 
-            let formats = capabilities.formats.iter().copied();
+                log::info!("Available formats: {formats:#?}");
 
-            log::info!("Available formats: {formats:#?}");
+                const BLACKLIST: &[wgpu::TextureFormat] = &[
+                    wgpu::TextureFormat::Rgb10a2Unorm,
+                    wgpu::TextureFormat::Rgb10a2Uint,
+                    wgpu::TextureFormat::Rgba16Float,
+                ];
 
-            const BLACKLIST: &[wgpu::TextureFormat] = &[
-                wgpu::TextureFormat::Rgb10a2Unorm,
-                wgpu::TextureFormat::Rgb10a2Uint,
-                wgpu::TextureFormat::Rgba16Float,
-            ];
+                let mut formats = formats.filter(|format| {
+                    format.required_features() == wgpu::Features::empty()
+                        && !BLACKLIST.contains(format)
+                });
 
-            let mut formats = formats.filter(|format| {
-                format.required_features() == wgpu::Features::empty()
-                    && !BLACKLIST.contains(format)
-            });
+                let format = if color::GAMMA_CORRECTION {
+                    formats.find(wgpu::TextureFormat::is_srgb)
+                } else {
+                    formats.find(|format| !wgpu::TextureFormat::is_srgb(format))
+                };
 
-            let format = if color::GAMMA_CORRECTION {
-                formats.find(wgpu::TextureFormat::is_srgb)
-            } else {
-                formats.find(|format| !wgpu::TextureFormat::is_srgb(format))
-            };
+                let format = format.or_else(|| {
+                    log::warn!("No format found!");
 
-            let format = format.or_else(|| {
-                log::warn!("No format found!");
+                    capabilities.formats.first().copied()
+                });
 
-                capabilities.formats.first().copied()
-            });
+                let alpha_modes = capabilities.alpha_modes;
 
-            let alpha_modes = capabilities.alpha_modes;
+                log::info!("Available alpha modes: {alpha_modes:#?}");
 
-            log::info!("Available alpha modes: {alpha_modes:#?}");
+                let preferred_alpha =
+                    if alpha_modes.contains(&wgpu::CompositeAlphaMode::PreMultiplied) {
+                        wgpu::CompositeAlphaMode::PreMultiplied
+                    } else {
+                        wgpu::CompositeAlphaMode::Auto
+                    };
 
-            let preferred_alpha = if alpha_modes.contains(&wgpu::CompositeAlphaMode::PreMultiplied) {
-                wgpu::CompositeAlphaMode::PreMultiplied
-            } else {
-                wgpu::CompositeAlphaMode::Auto
-            };
-
-            format
-                .zip(Some(preferred_alpha))
-                .ok_or(Error::IncompatibleSurface)?
-        };
+                format.zip(Some(preferred_alpha))
+            })
+            .ok_or(Error::IncompatibleSurface)?;
 
         log::info!("Selected format: {format:?} with alpha mode: {alpha_mode:?}");
 
@@ -162,10 +158,6 @@ impl Compositor {
         let limits = [
             wgpu::Limits::default().using_resolution(adapter.limits()),
             wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits()),
-            // GLES 3.0 (and therefore most Android devices without compute
-            // shader support) cannot satisfy the compute limits that the
-            // downlevel defaults still require.
-            wgpu::Limits::downlevel_webgl2_defaults().using_resolution(adapter.limits()),
         ];
 
         let limits = limits.into_iter().map(|limits| wgpu::Limits {

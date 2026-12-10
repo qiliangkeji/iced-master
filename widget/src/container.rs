@@ -517,10 +517,6 @@ pub fn background(background: impl Into<Background>) -> Style {
 
 /// A rounded [`Container`] with a background.
 pub fn rounded_box(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_card_style(tokens);
-    }
-
     let palette = theme.palette();
 
     Style {
@@ -531,35 +527,8 @@ pub fn rounded_box(theme: &Theme) -> Style {
     }
 }
 
-/// A card surface following the active theme.
-pub fn card(theme: &Theme) -> Style {
-    rounded_box(theme)
-}
-
-/// A dialog surface following the active theme.
-pub fn dialog(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_dialog_style(tokens);
-    }
-
-    rounded_box(theme)
-}
-
-/// A bottom sheet surface following the active theme.
-pub fn sheet(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_sheet_style(tokens);
-    }
-
-    rounded_box(theme)
-}
-
 /// A bordered [`Container`] with a background.
 pub fn bordered_box(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_bordered_style(tokens);
-    }
-
     let palette = theme.palette();
 
     Style {
@@ -575,41 +544,15 @@ pub fn bordered_box(theme: &Theme) -> Style {
 }
 
 /// A [`Container`] with a dark background and white text.
-pub fn dark(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_dark_style(tokens);
-    }
-
+pub fn dark(_theme: &Theme) -> Style {
     style(theme::palette::Pair {
         color: color!(0x111111),
         text: Color::WHITE,
     })
 }
 
-/// A tooltip surface following the active theme.
-pub fn tooltip(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_tooltip_style(tokens);
-    }
-
-    rounded_box(theme)
-}
-
-/// A popover surface following the active theme.
-pub fn popover(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_popover_style(tokens);
-    }
-
-    rounded_box(theme)
-}
-
 /// A [`Container`] with a primary background color.
 pub fn primary(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_primary_style(tokens);
-    }
-
     let palette = theme.palette();
 
     style(palette.primary.base)
@@ -617,10 +560,6 @@ pub fn primary(theme: &Theme) -> Style {
 
 /// A [`Container`] with a secondary background color.
 pub fn secondary(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_secondary_style(tokens);
-    }
-
     let palette = theme.palette();
 
     style(palette.secondary.base)
@@ -628,10 +567,6 @@ pub fn secondary(theme: &Theme) -> Style {
 
 /// A [`Container`] with a success background color.
 pub fn success(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_success_style(tokens);
-    }
-
     let palette = theme.palette();
 
     style(palette.success.base)
@@ -639,10 +574,6 @@ pub fn success(theme: &Theme) -> Style {
 
 /// A [`Container`] with a warning background color.
 pub fn warning(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_warning_style(tokens);
-    }
-
     let palette = theme.palette();
 
     style(palette.warning.base)
@@ -650,10 +581,6 @@ pub fn warning(theme: &Theme) -> Style {
 
 /// A [`Container`] with a danger background color.
 pub fn danger(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::container_danger_style(tokens);
-    }
-
     let palette = theme.palette();
 
     style(palette.danger.base)
@@ -667,4 +594,3 @@ fn style(pair: theme::palette::Pair) -> Style {
         ..Style::default()
     }
 }
-

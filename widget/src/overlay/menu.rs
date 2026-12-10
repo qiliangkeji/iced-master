@@ -67,12 +67,7 @@ where
             on_option_hovered,
             width: 0.0,
             height: Length::Shrink,
-            padding: Padding {
-                top: 12.0,
-                right: 20.0,
-                bottom: 12.0,
-                left: 20.0,
-            },
+            padding: Padding::ZERO,
             text_size: None,
             line_height: None,
             shaping: text::Shaping::default(),
@@ -696,10 +691,6 @@ impl Catalog for Theme {
 
 /// The default style of the list of a [`Menu`].
 pub fn default(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::menu_style(tokens);
-    }
-
     let palette = theme.palette();
 
     Style {
@@ -715,4 +706,3 @@ pub fn default(theme: &Theme) -> Style {
         shadow: Shadow::default(),
     }
 }
-

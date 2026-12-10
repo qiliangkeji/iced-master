@@ -15,7 +15,7 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use std::sync::Arc;
 
-const SECURE_CHAR: char = '•';
+const SECURE_CHAR: char = '*';
 
 pub struct Input<R: text::Renderer> {
     editor: R::Editor,

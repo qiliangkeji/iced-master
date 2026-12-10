@@ -7,7 +7,7 @@
 //!
 //! pub fn main() -> iced::Result {
 //!     iced::application(u64::default, update, view)
-//!         .theme(Theme::MiuixDark)
+//!         .theme(Theme::Dark)
 //!         .centered()
 //!         .run()
 //! }

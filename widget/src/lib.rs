@@ -51,7 +51,6 @@ pub mod transition;
 pub mod vertical_slider;
 
 mod helpers;
-mod miuix;
 
 pub use helpers::*;
 

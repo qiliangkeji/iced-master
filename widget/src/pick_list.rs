@@ -191,11 +191,7 @@ where
             placeholder: None,
             selected,
             width: Length::Shrink,
-            padding: Padding {
-                top: 11.5,
-                bottom: 11.5,
-                ..crate::button::DEFAULT_PADDING
-            },
+            padding: crate::button::DEFAULT_PADDING,
             text_size: None,
             line_height: None,
             shaping: text::Shaping::default(),
@@ -910,10 +906,6 @@ impl Catalog for Theme {
 
 /// The default style of the field of a [`PickList`].
 pub fn default(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::pick_list_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     let active = Style {
@@ -949,4 +941,3 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         },
     }
 }
-

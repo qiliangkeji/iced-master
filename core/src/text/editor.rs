@@ -473,24 +473,6 @@ impl State {
                     } else if self.focus.is_some() {
                         self.focus = None;
 
-                        // A tap outside the widget unfocuses it, and on Android
-                        // the keyboard closes right after: the IME then commits
-                        // whatever it was composing, but the widget is no longer
-                        // focused and the commit would be dropped. The pending
-                        // composition is real user input, so it is applied here.
-                        #[cfg(target_os = "android")]
-                        if let Some(content) = self
-                            .preedit
-                            .take()
-                            .map(|preedit| preedit.content)
-                            .filter(|content| !content.is_empty())
-                        {
-                            return Some(Update::Sequence(vec![
-                                Update::Action(Action::Edit(Edit::Paste(Arc::new(content)))),
-                                Update::Unfocus,
-                            ]));
-                        }
-
                         Some(Update::Unfocus)
                     } else {
                         None
@@ -512,33 +494,6 @@ impl State {
             Event::InputMethod(event) => match event {
                 input_method::Event::Opened | input_method::Event::Closed => {
                     let is_open = matches!(event, input_method::Event::Opened);
-
-                    // On Android the system can close the keyboard on its own
-                    // (the back button) while the widget still has focus and the
-                    // IME still holds composing text. That composition is real
-                    // user input, so it is committed rather than dropped, and
-                    // the focus is cleared so the keyboard does not pop back on
-                    // the next redraw; tapping the widget focuses it again.
-                    #[cfg(target_os = "android")]
-                    if !is_open {
-                        let pending = self
-                            .preedit
-                            .take()
-                            .map(|preedit| preedit.content)
-                            .filter(|content| !content.is_empty());
-
-                        self.focus = None;
-
-                        if let Some(content) = pending {
-                            return Some(Update::Sequence(vec![
-                                Update::Action(Action::Edit(Edit::Paste(Arc::new(content)))),
-                                Update::InputMethod,
-                            ]));
-                        }
-
-                        return Some(Update::InputMethod);
-                    }
-
                     self.preedit = is_open.then(input_method::Preedit::new);
 
                     Some(Update::InputMethod)

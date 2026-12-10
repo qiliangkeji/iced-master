@@ -379,13 +379,6 @@ where
     }
 
     fn enable_ime(&mut self, cursor: Rectangle, purpose: input_method::Purpose) {
-        // On Android the software keyboard may have been dismissed by the
-        // system while the widget kept its focus, so `ime_state` cannot be
-        // trusted as "the keyboard is visible". `show` is idempotent and
-        // cheap when it already is.
-        #[cfg(target_os = "android")]
-        crate::android::ime::show();
-
         if self.ime_state.is_none() {
             self.raw.set_ime_allowed(true);
         }
@@ -405,9 +398,6 @@ where
         if self.ime_state.is_some() {
             self.raw.set_ime_allowed(false);
             self.ime_state = None;
-
-            #[cfg(target_os = "android")]
-            crate::android::ime::hide();
         }
 
         self.preedit = None;

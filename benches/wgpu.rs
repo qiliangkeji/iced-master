@@ -134,7 +134,7 @@ fn benchmark<W>(
 
         user_interface.draw(
             &mut renderer,
-            &Theme::MiuixDark,
+            &Theme::Dark,
             &core::renderer::Style {
                 text_color: Color::WHITE,
             },

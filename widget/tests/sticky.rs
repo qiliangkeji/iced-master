@@ -350,7 +350,7 @@ fn sticky_pick_list_menu_opens_at_floating_position() -> Result<(), iced_test::E
 
     // Process a frame, so that the scroll is committed and the sticky
     // contents float at the top of the visible bounds.
-    ui.draw(&Theme::MiuixDark);
+    ui.draw(&Theme::Dark);
 
     // Click the pick_list at its floating position, at the top of the
     // visible bounds.
@@ -363,9 +363,7 @@ fn sticky_pick_list_menu_opens_at_floating_position() -> Result<(), iced_test::E
         .visible_bounds()
         .expect("the menu option should be visible");
 
-    // The floating pick list opens its menu below itself. Miuix menu rows are
-    // taller than the classic theme, so allow enough room for the third option.
-    assert!(visible.y > 0.0 && visible.y < 200.0);
+    assert!(visible.y > 0.0 && visible.y < 100.0);
 
     // Move the cursor over the option, and select it from the floating
     // menu.

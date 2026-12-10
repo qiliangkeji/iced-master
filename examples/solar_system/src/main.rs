@@ -113,7 +113,7 @@ impl SolarSystem {
     }
 
     fn theme(&self) -> Theme {
-        Theme::MiuixDark
+        Theme::Moonfly
     }
 
     fn subscription(&self) -> Subscription<Message> {

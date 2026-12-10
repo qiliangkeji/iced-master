@@ -370,12 +370,7 @@ impl Catalog for crate::Theme {
     type Class<'a> = StyleFn<'a, Self>;
 
     fn default<'a>() -> Self::Class<'a> {
-        Box::new(|theme| {
-            theme
-                .miuix()
-                .map(crate::miuix::float_style)
-                .unwrap_or_default()
-        })
+        Box::new(|_| Style::default())
     }
 
     fn style(&self, class: &Self::Class<'_>) -> Style {
@@ -391,4 +386,3 @@ pub struct Style {
     /// The border radius of the shadow.
     pub shadow_border_radius: border::Radius,
 }
-

@@ -18,9 +18,6 @@ pub fn window_attributes(
     primary_monitor: Option<winit::monitor::MonitorHandle>,
     _id: Option<String>,
 ) -> winit::window::WindowAttributes {
-    #[cfg(any(target_os = "android", target_os = "ios"))]
-    let _ = scale_factor;
-
     let mut attributes = winit::window::WindowAttributes::default();
 
     let mut buttons = winit::window::WindowButtons::empty();
@@ -39,6 +36,10 @@ pub fn window_attributes(
 
     attributes = attributes
         .with_title(title)
+        .with_inner_size(winit::dpi::LogicalSize {
+            width: settings.size.width * scale_factor,
+            height: settings.size.height * scale_factor,
+        })
         .with_maximized(settings.maximized)
         .with_fullscreen(
             settings
@@ -53,17 +54,6 @@ pub fn window_attributes(
         .with_window_icon(settings.icon.and_then(icon))
         .with_window_level(window_level(settings.level))
         .with_visible(settings.visible);
-
-    // Mobile platforms are always fullscreen: `winit` picks the screen bounds
-    // on iOS and the native window on Android. Setting an explicit inner size
-    // would create a smaller, overflowing window on iOS.
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    {
-        attributes = attributes.with_inner_size(winit::dpi::LogicalSize {
-            width: settings.size.width * scale_factor,
-            height: settings.size.height * scale_factor,
-        });
-    }
 
     if let Some(position) = position(primary_monitor.as_ref(), settings.size, settings.position) {
         attributes = attributes.with_position(position);
@@ -213,29 +203,21 @@ pub fn window_event(
         WindowEvent::KeyboardInput { is_synthetic, .. } if is_synthetic => None,
         WindowEvent::KeyboardInput { event, .. } => Some(Event::Keyboard({
             let key = {
-                #[cfg(not(any(
-                    target_arch = "wasm32",
-                    target_os = "android",
-                    target_os = "ios"
-                )))]
+                #[cfg(not(target_arch = "wasm32"))]
                 {
                     use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
                     event.key_without_modifiers()
                 }
 
-                #[cfg(any(target_arch = "wasm32", target_os = "android", target_os = "ios"))]
+                #[cfg(target_arch = "wasm32")]
                 {
-                    // TODO: Fix inconsistent API on Wasm and mobile platforms
+                    // TODO: Fix inconsistent API on Wasm
                     event.logical_key.clone()
                 }
             };
 
             let text = {
-                #[cfg(not(any(
-                    target_arch = "wasm32",
-                    target_os = "android",
-                    target_os = "ios"
-                )))]
+                #[cfg(not(target_arch = "wasm32"))]
                 {
                     use crate::core::SmolStr;
                     use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
@@ -243,9 +225,9 @@ pub fn window_event(
                     event.text_with_all_modifiers().map(SmolStr::new)
                 }
 
-                #[cfg(any(target_arch = "wasm32", target_os = "android", target_os = "ios"))]
+                #[cfg(target_arch = "wasm32")]
                 {
-                    // TODO: Fix inconsistent API on Wasm and mobile platforms
+                    // TODO: Fix inconsistent API on Wasm
                     event.text
                 }
             }

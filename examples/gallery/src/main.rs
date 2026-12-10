@@ -71,7 +71,7 @@ impl Gallery {
     }
 
     pub fn theme(&self) -> Theme {
-        Theme::MiuixDark
+        Theme::TokyoNight
     }
 
     pub fn subscription(&self) -> Subscription<Message> {

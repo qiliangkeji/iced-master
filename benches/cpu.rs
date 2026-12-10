@@ -44,7 +44,7 @@ fn draw(
     bencher.iter(|| {
         ui.draw(
             renderer,
-            &Theme::MiuixDark,
+            &Theme::Dark,
             &renderer::Style::default(),
             mouse::Cursor::Unavailable,
         );

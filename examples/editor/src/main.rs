@@ -46,7 +46,7 @@ impl Editor {
             Self {
                 file: None,
                 content: text_editor::Content::new(),
-                theme: Theme::MiuixDark,
+                theme: Theme::CatppuccinMocha,
                 word_wrap: true,
                 is_loading: true,
                 is_dirty: false,

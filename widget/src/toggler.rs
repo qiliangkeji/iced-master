@@ -100,7 +100,7 @@ where
     Theme: Catalog,
 {
     /// The default size of a [`Toggler`].
-    pub const DEFAULT_SIZE: f32 = 28.0;
+    pub const DEFAULT_SIZE: f32 = 16.0;
 
     /// Creates a new [`Toggler`].
     ///
@@ -267,7 +267,7 @@ where
             self.size
         };
 
-        let track = Size::new(1.75 * size, size);
+        let track = Size::new(2.0 * size, size);
 
         let label = if let Some(label) = self.label.as_deref() {
             let state = tree
@@ -551,18 +551,12 @@ impl Catalog for Theme {
     }
 
     fn selection(&self) -> Color {
-        self.miuix()
-            .map(|tokens| tokens.primary.scale_alpha(0.30))
-            .unwrap_or_else(|| self.palette().background.strongest.color)
+        self.palette().background.strongest.color
     }
 }
 
 /// The default style of a [`Toggler`].
 pub fn default(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::toggler_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     let background = match status {
@@ -615,4 +609,3 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         padding_ratio: 0.1,
     }
 }
-

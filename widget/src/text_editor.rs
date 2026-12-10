@@ -128,7 +128,7 @@ where
             line_height: None,
             width: Length::Fill,
             height: Length::Fit,
-            padding: Padding::new(16.0),
+            padding: Padding::new(5.0),
             wrapping: Wrapping::default(),
             class: <Theme as Catalog>::default(),
             key_binding: None,
@@ -794,10 +794,6 @@ impl Catalog for Theme {
 
 /// The default style of a [`TextEditor`].
 pub fn default(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::text_editor_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     let active = Style {
@@ -836,4 +832,3 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         },
     }
 }
-

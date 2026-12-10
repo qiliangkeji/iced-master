@@ -66,7 +66,7 @@ where
     Theme: Catalog,
 {
     /// The default girth of a [`ProgressBar`].
-    pub const DEFAULT_GIRTH: f32 = 6.0;
+    pub const DEFAULT_GIRTH: f32 = 30.0;
 
     /// Creates a new [`ProgressBar`].
     ///
@@ -264,10 +264,6 @@ impl Catalog for Theme {
 
 /// The primary style of a [`ProgressBar`].
 pub fn primary(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::progress_bar_style(tokens, tokens.primary);
-    }
-
     let palette = theme.palette();
 
     styled(palette.background.strong.color, palette.primary.base.color)
@@ -275,10 +271,6 @@ pub fn primary(theme: &Theme) -> Style {
 
 /// The secondary style of a [`ProgressBar`].
 pub fn secondary(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::progress_bar_style(tokens, tokens.secondary);
-    }
-
     let palette = theme.palette();
 
     styled(
@@ -289,10 +281,6 @@ pub fn secondary(theme: &Theme) -> Style {
 
 /// The success style of a [`ProgressBar`].
 pub fn success(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::progress_bar_style(tokens, Color::from_rgb8(0x34, 0xC7, 0x59));
-    }
-
     let palette = theme.palette();
 
     styled(palette.background.strong.color, palette.success.base.color)
@@ -300,10 +288,6 @@ pub fn success(theme: &Theme) -> Style {
 
 /// The warning style of a [`ProgressBar`].
 pub fn warning(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::progress_bar_style(tokens, Color::from_rgb8(0xFF, 0x95, 0x00));
-    }
-
     let palette = theme.palette();
 
     styled(palette.background.strong.color, palette.warning.base.color)
@@ -311,10 +295,6 @@ pub fn warning(theme: &Theme) -> Style {
 
 /// The danger style of a [`ProgressBar`].
 pub fn danger(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::progress_bar_style(tokens, tokens.error);
-    }
-
     let palette = theme.palette();
 
     styled(palette.background.strong.color, palette.danger.base.color)
@@ -327,4 +307,3 @@ fn styled(background: impl Into<Background>, bar: impl Into<Background>) -> Styl
         border: border::rounded(2),
     }
 }
-

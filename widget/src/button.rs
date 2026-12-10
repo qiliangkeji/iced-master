@@ -442,10 +442,10 @@ where
 
 /// The default [`Padding`] of a [`Button`].
 pub const DEFAULT_PADDING: Padding = Padding {
-    top: 9.0,
-    bottom: 9.0,
-    right: 16.0,
-    left: 16.0,
+    top: 5.0,
+    bottom: 5.0,
+    right: 10.0,
+    left: 10.0,
 };
 
 /// The possible status of a [`Button`].
@@ -576,10 +576,6 @@ impl Catalog for Theme {
 
 /// A primary button; denoting a main action.
 pub fn primary(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::button_primary_style(tokens, status);
-    }
-
     let palette = theme.palette();
     let base = styled(palette.primary.base);
 
@@ -595,10 +591,6 @@ pub fn primary(theme: &Theme, status: Status) -> Style {
 
 /// A secondary button; denoting a complementary action.
 pub fn secondary(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::button_secondary_style(tokens, status);
-    }
-
     let palette = theme.palette();
     let base = styled(palette.secondary.base);
 
@@ -614,10 +606,6 @@ pub fn secondary(theme: &Theme, status: Status) -> Style {
 
 /// A success button; denoting a good outcome.
 pub fn success(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::button_success_style(tokens, status);
-    }
-
     let palette = theme.palette();
     let base = styled(palette.success.base);
 
@@ -633,10 +621,6 @@ pub fn success(theme: &Theme, status: Status) -> Style {
 
 /// A warning button; denoting a risky action.
 pub fn warning(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::button_warning_style(tokens, status);
-    }
-
     let palette = theme.palette();
     let base = styled(palette.warning.base);
 
@@ -652,10 +636,6 @@ pub fn warning(theme: &Theme, status: Status) -> Style {
 
 /// A danger button; denoting a destructive action.
 pub fn danger(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::button_danger_style(tokens, status);
-    }
-
     let palette = theme.palette();
     let base = styled(palette.danger.base);
 
@@ -671,10 +651,6 @@ pub fn danger(theme: &Theme, status: Status) -> Style {
 
 /// A text button; useful for links.
 pub fn text(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::button_text_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     let base = Style {
@@ -694,10 +670,6 @@ pub fn text(theme: &Theme, status: Status) -> Style {
 
 /// A button using background shades.
 pub fn background(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::button_background_style(tokens, status);
-    }
-
     let palette = theme.palette();
     let base = styled(palette.background.base);
 
@@ -717,10 +689,6 @@ pub fn background(theme: &Theme, status: Status) -> Style {
 
 /// A subtle button using weak background shades.
 pub fn subtle(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::button_subtle_style(tokens, status);
-    }
-
     let palette = theme.palette();
     let base = styled(palette.background.weakest);
 
@@ -756,4 +724,3 @@ fn disabled(style: Style) -> Style {
         ..style
     }
 }
-

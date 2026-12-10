@@ -45,6 +45,16 @@ pub struct Renderer {
     scale: Option<renderer::Scale>,
 }
 
+/// 上一帧的图层快照：给 [`Renderer::damage`] 算「这帧真正变了哪些矩形」。
+///
+/// 对 `aqua-layer` 这种自己管理 `Canvas`、不走 softbuffer 的宿主，把 iced
+/// 现成的局部重绘能力接出来：不再每帧整屏光栅，只重画脏矩形。
+#[derive(Debug, Clone)]
+pub struct Snapshot {
+    layers: Vec<layer::Layer>,
+    background: Color,
+}
+
 impl Renderer {
     pub fn new(settings: renderer::Settings) -> Self {
         Self {
@@ -62,6 +72,65 @@ impl Renderer {
     pub fn layers(&mut self) -> &[layer::Layer] {
         self.layers.flush();
         self.layers.as_slice()
+    }
+
+    /// 把当前图层复制一份存档；下一帧用 [`Self::damage`] 和它比较。
+    pub fn snapshot(&mut self, background: Color) -> Snapshot {
+        self.layers.flush();
+        Snapshot {
+            layers: self.layers.as_slice().to_vec(),
+            background,
+        }
+    }
+
+    /// 这一帧相对 `previous` 真正变化的逻辑矩形。
+    ///
+    /// 背景色变了（主题切换）或图层边界变了就直接返回整屏；其余交给 iced
+    /// 自带的 `damage::diff`，它按 quad / 图像 / 文本逐项比较，只返回变化
+    /// 项的包围盒（带阴影扩散和 1px 抗锯齿余量）。
+    pub fn damage(
+        &mut self,
+        previous: &Snapshot,
+        viewport: &Viewport,
+        background: Color,
+    ) -> Vec<Rectangle> {
+        self.layers.flush();
+
+        if previous.background != background {
+            return vec![Rectangle::with_size(viewport.logical_size())];
+        }
+
+        graphics::damage::diff(
+            &previous.layers,
+            self.layers.as_slice(),
+            |layer| vec![layer.bounds],
+            layer::Layer::damage,
+        )
+    }
+
+    /// 只光栅化 `damage` 覆盖的区域；未覆盖的像素原样保留。
+    ///
+    /// `damage` 是逻辑坐标，内部换算成物理像素并裁到画布内。调用方负责
+    /// 在尺寸变化或首帧时传整屏，避免旧缓冲内容串到新尺寸里。
+    pub fn draw_damaged(
+        &mut self,
+        vello: &mut vello_cpu::RenderContext,
+        resources: &mut vello_cpu::Resources,
+        viewport: &Viewport,
+        background_color: Color,
+        buffer: &mut [u8],
+        damage: &[Rectangle],
+    ) {
+        let regions: Vec<_> = physical_damage(damage.to_vec(), viewport).collect();
+        draw_to_buffer(
+            self,
+            vello,
+            resources,
+            viewport,
+            background_color,
+            buffer,
+            &regions,
+        );
     }
 
     pub fn draw(

@@ -109,7 +109,7 @@ where
     Theme: Catalog,
 {
     /// The default height of a [`Slider`].
-    pub const DEFAULT_HEIGHT: f32 = 28.0;
+    pub const DEFAULT_HEIGHT: f32 = 16.0;
 
     /// Creates a new [`Slider`].
     ///
@@ -634,10 +634,6 @@ impl Catalog for Theme {
 
 /// The default style of a [`Slider`].
 pub fn default(theme: &Theme, status: Status) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::slider_style(tokens, status);
-    }
-
     let palette = theme.palette();
 
     let color = match status {
@@ -664,4 +660,3 @@ pub fn default(theme: &Theme, status: Status) -> Style {
         },
     }
 }
-

@@ -214,7 +214,7 @@
 //! }
 //!
 //! fn theme(state: &State) -> Theme {
-//!     Theme::MiuixDark
+//!     Theme::TokyoNight
 //! }
 //! # fn update(state: &mut State, message: ()) {}
 //! # fn view(state: &State) -> impl Widget<()> { iced::widget::text("") }
@@ -497,7 +497,7 @@ compile_error!(
 
 #[cfg(all(
     target_family = "unix",
-    not(any(target_os = "macos", target_os = "android", target_os = "ios")),
+    not(target_os = "macos"),
     not(feature = "wayland"),
     not(feature = "x11"),
 ))]

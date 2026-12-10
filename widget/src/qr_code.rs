@@ -399,10 +399,6 @@ impl Catalog for Theme {
 
 /// The default style of a [`QRCode`].
 pub fn default(theme: &Theme) -> Style {
-    if let Some(tokens) = theme.miuix() {
-        return crate::miuix::qr_code_style(tokens);
-    }
-
     let palette = theme.seed();
 
     Style {
@@ -410,4 +406,3 @@ pub fn default(theme: &Theme) -> Style {
         background: palette.background,
     }
 }
-

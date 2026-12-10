@@ -378,7 +378,7 @@ fn multiple_overlays_are_handled_by_index_order_and_nested_overlays_capture_even
     // The overlays can be drawn
     user_interface.draw(
         &mut renderer,
-        &core::Theme::MiuixLight,
+        &core::Theme::Light,
         &renderer::Style::default(),
         core::mouse::Cursor::Available(core::Point::new(10.0, 10.0)),
     );

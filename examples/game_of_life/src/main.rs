@@ -14,7 +14,7 @@ pub fn main() -> iced::Result {
 
     iced::application(GameOfLife::default, GameOfLife::update, GameOfLife::view)
         .subscription(GameOfLife::subscription)
-        .theme(Theme::MiuixDark)
+        .theme(Theme::Dark)
         .centered()
         .run()
 }
